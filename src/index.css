@@ -1,0 +1,28 @@
+@tailwind base;
+
+/* Valeurs par défaut (charte IXEO, voir DEFAULT_BRANDING) — remplacées au chargement par les réglages de l'administrateur */
+:root {
+  --c-primary: 0 13 113;
+  --c-secondary: 26 63 184;
+  --c-accent: 178 4 19;
+  --c-text: 15 23 42;
+  --c-soft: 234 238 251;
+  --c-onprimary: 255 255 255;
+  --c-onsecondary: 255 255 255;
+  --c-onaccent: 255 255 255;
+}
+body { color: rgb(var(--c-text)); }
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .btn { @apply inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:opacity-50; }
+  .btn-primary { @apply btn bg-brand-secondary text-brand-onsecondary hover:opacity-90; }
+  .btn-secondary { @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-100; }
+  .btn-ghost { @apply btn text-slate-600 hover:bg-slate-100; }
+  .input { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-secondary focus:outline-none focus:ring-2 focus:ring-brand-secondary/20; }
+  .cell { @apply w-full rounded border border-transparent bg-transparent px-2 py-1.5 text-sm hover:border-slate-300 focus:border-brand-secondary focus:bg-white focus:outline-none; }
+  .label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500; }
+  .card { @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm; }
+  .badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium; }
+}

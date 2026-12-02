@@ -1,0 +1,7 @@
+# Configuration Supabase CLI (déploiement des fonctions)
+project_id = "ylavxyokdbcjzsxjszup"
+
+[functions.admin-create-user]
+# Les nouvelles clés (sb_publishable_…) ne sont pas des JWT : la vérification automatique est désactivée,
+# la fonction contrôle elle-même que l'appelant est un administrateur actif.
+verify_jwt = false
