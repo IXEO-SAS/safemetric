@@ -16,6 +16,7 @@ Stack : React 18 + Vite + Tailwind CSS v3 + Zustand + Supabase, déployée sur V
 - **Préconisations techniques sans marque** : générées automatiquement (saturation, absence d'externalisation, ransomware, PST, données dispersées, sauvegarde cloud, etc.). Chacune peut être modifiée, désactivée ou ajoutée à la main.
 - **Rapports PDF** : version *client* (2 pages) et version *interne* (avec inventaire détaillé, hypothèses et notes commerciales), générés dans le navigateur.
 - **Personnalisation** (*Administration > Personnalisation*) : logo de l'entreprise (fond clair, plus une version pour fond sombre en option), nom de l'entreprise, couleurs primaire, secondaire, d'accent et des textes, titre et accroche de la page de connexion. L'aperçu est en direct ; une fois enregistré, le réglage s'applique à tous les utilisateurs et aux PDF. Le texte posé sur chaque couleur passe automatiquement en blanc ou en noir pour rester lisible.
+- **Mot de passe oublié** : lien sur la page de connexion. Un email avec un lien à usage unique n'est envoyé que si l'adresse correspond à un utilisateur **actif** ; la réponse affichée est toujours la même, pour ne pas révéler quelles adresses ont un compte. L'admin peut aussi envoyer le lien depuis la liste des utilisateurs, et chacun peut changer son mot de passe depuis l'en-tête (icône clé). Nécessite un SMTP personnalisé (voir plus bas).
 - **Help desk vidéo** : un tutoriel par étape, plus des tutoriels propres à un type de source (ex. « NAS »), qui apparaissent dès que le commercial ajoute ce type. Les vidéos se gèrent dans *Administration > Tutoriels* et acceptent YouTube, Vimeo, un lien embed Stream ou un fichier .mp4.
 
 ## Mise en route
@@ -37,6 +38,13 @@ npx supabase link --project-ref <ref-du-projet>
 npx supabase functions deploy admin-create-user
 ```
 Sans cette fonction, vous pouvez toujours créer les comptes depuis le tableau de bord Supabase. Le profil est créé automatiquement.
+
+### 2 bis. Réinitialisation du mot de passe
+1. *SQL Editor* : exécuter `supabase/migrations/003_password_reset.sql`.
+2. `npx supabase functions deploy request-password-reset --remote=<ref-du-projet>`
+3. *Authentication > Emails > SMTP Settings* : brancher un service d'envoi (le service intégré n'envoie qu'aux membres de l'équipe Supabase, 2 emails/heure).
+4. *Authentication > Emails > Templates > Reset Password* : coller `supabase/email-templates/reset-password.html`.
+5. *Authentication > URL Configuration > Redirect URLs* : l'adresse de production `https://…/**` et, pour les tests, `http://localhost:5173/**`.
 
 ### 3. Local
 ```bash

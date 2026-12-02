@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { UserPlus, X } from 'lucide-react'
-import { supabase, formatDate } from '../../lib/supabase'
+import { UserPlus, X, Mail } from 'lucide-react'
+import { supabase, formatDate, requestPasswordReset } from '../../lib/supabase'
 import { useAuth } from '../../store/auth'
 
 function CreateUser({ onClose, onCreated }) {
@@ -44,6 +44,15 @@ export default function AdminUsers() {
   const [users, setUsers] = useState([])
   const [counts, setCounts] = useState({})
   const [creating, setCreating] = useState(false)
+  const [sending, setSending] = useState(null)
+
+  const sendReset = async (u) => {
+    if (!confirm(`Envoyer à ${u.email} un lien pour définir un nouveau mot de passe ?`)) return
+    setSending(u.id)
+    try { await requestPasswordReset(u.email); alert(`Lien envoyé à ${u.email}.`) }
+    catch (e) { alert(`Envoi impossible : ${e.message}`) }
+    finally { setSending(null) }
+  }
 
   const load = async () => {
     const [{ data: u }, { data: s }] = await Promise.all([
@@ -69,7 +78,7 @@ export default function AdminUsers() {
       </div>
       <table className="w-full text-sm">
         <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
-          <tr><th className="px-4 py-3">Nom</th><th className="px-4 py-3">Email</th><th className="px-4 py-3">Rôle</th><th className="px-4 py-3">Études</th><th className="px-4 py-3">Créé le</th><th className="px-4 py-3">Statut</th></tr>
+          <tr><th className="px-4 py-3">Nom</th><th className="px-4 py-3">Email</th><th className="px-4 py-3">Rôle</th><th className="px-4 py-3">Études</th><th className="px-4 py-3">Créé le</th><th className="px-4 py-3">Statut</th><th className="px-4 py-3" /></tr>
         </thead>
         <tbody>
           {users.map((u) => {
@@ -90,6 +99,13 @@ export default function AdminUsers() {
                     className={`badge ${u.active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'} disabled:cursor-not-allowed`}>
                     {u.active ? 'Actif' : 'Désactivé'}
                   </button>
+                </td>
+                <td className="px-4 py-2 text-right">
+                  {u.active && (
+                    <button className="btn-ghost p-1.5" disabled={sending === u.id} title="Envoyer un lien de réinitialisation du mot de passe" onClick={() => sendReset(u)}>
+                      <Mail size={16} />
+                    </button>
+                  )}
                 </td>
               </tr>
             )

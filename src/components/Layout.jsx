@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet } from 'react-router-dom'
-import { LogOut, Settings, LayoutDashboard } from 'lucide-react'
+import { LogOut, Settings, LayoutDashboard, KeyRound } from 'lucide-react'
 import { useAuth, useIsAdmin } from '../store/auth'
 import { useBranding } from '../store/branding'
 import { logos, PROGRAM_NAME } from '../lib/branding'
@@ -44,6 +44,7 @@ export default function Layout() {
             <span className="mx-3 hidden text-sm text-brand-onprimary/70 md:inline">
               {profile?.full_name}{isAdmin && <span className="badge ml-2 bg-brand-accent text-brand-onaccent">Admin</span>}
             </span>
+            <Link to="/reinitialisation" className="btn text-brand-onprimary/70 hover:bg-brand-onprimary/10 hover:text-brand-onprimary" title="Changer mon mot de passe"><KeyRound size={16} /></Link>
             <button className="btn text-brand-onprimary/70 hover:bg-brand-onprimary/10 hover:text-brand-onprimary" onClick={signOut} title="Déconnexion"><LogOut size={16} /></button>
           </nav>
         </div>

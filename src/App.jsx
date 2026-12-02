@@ -1,10 +1,11 @@
 import { useEffect } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { supabaseConfigured } from './lib/supabase'
 import { useAuth, useIsAdmin } from './store/auth'
 import { useBranding } from './store/branding'
 import Layout from './components/Layout'
 import Login from './pages/Login'
+import ResetPassword from './pages/ResetPassword'
 import Dashboard from './pages/Dashboard'
 import StudyPage from './pages/StudyPage'
 import Admin from './pages/admin/Admin'
@@ -18,6 +19,7 @@ function Guard({ children, admin = false }) {
 export default function App() {
   const { session, profile, loading, init, signOut } = useAuth()
   const loadBranding = useBranding((s) => s.load)
+  const { pathname } = useLocation()
   useEffect(() => { if (supabaseConfigured) { init(); loadBranding() } }, [init, loadBranding])
 
   if (!supabaseConfigured) {
@@ -28,6 +30,7 @@ export default function App() {
       </div>
     )
   }
+  if (pathname === '/reinitialisation') return <ResetPassword />
   if (loading) return <div className="mt-32 text-center text-slate-400">Chargement…</div>
   if (!session) return <Login />
   if (profile && !profile.active) {

@@ -13,3 +13,19 @@ export const STATUS_LABELS = {
 }
 
 export const formatDate = (d) => (d ? new Date(d).toLocaleDateString('fr-FR') : '—')
+
+/**
+ * Demande un lien de réinitialisation. Le serveur n'envoie l'email que si l'adresse
+ * correspond à un utilisateur actif, et répond toujours le même message.
+ */
+export async function requestPasswordReset(email) {
+  const { data, error } = await supabase.functions.invoke('request-password-reset', {
+    body: { email, redirectTo: `${window.location.origin}/reinitialisation` },
+  })
+  if (error) {
+    let msg = error.message
+    try { msg = (await error.context.json()).error || msg } catch { /* réponse non JSON */ }
+    throw new Error(msg)
+  }
+  return data.message
+}

@@ -5,3 +5,8 @@ project_id = "ylavxyokdbcjzsxjszup"
 # Les nouvelles clés (sb_publishable_…) ne sont pas des JWT : la vérification automatique est désactivée,
 # la fonction contrôle elle-même que l'appelant est un administrateur actif.
 verify_jwt = false
+
+[functions.request-password-reset]
+# Appelée depuis la page de connexion, donc sans session : pas de vérification JWT.
+# La fonction n'envoie un lien qu'aux utilisateurs actifs et répond toujours de la même façon.
+verify_jwt = false
