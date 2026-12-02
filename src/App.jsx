@@ -30,7 +30,9 @@ export default function App() {
       </div>
     )
   }
-  if (pathname === '/reinitialisation') return <ResetPassword />
+  // Lien de réinitialisation : page dédiée, même si Supabase a renvoyé vers la racine du site
+  const recoveryLink = new URLSearchParams(window.location.search).get('type') === 'recovery'
+  if (pathname === '/reinitialisation' || recoveryLink) return <ResetPassword />
   if (loading) return <div className="mt-32 text-center text-slate-400">Chargement…</div>
   if (!session) return <Login />
   if (profile && !profile.active) {

@@ -30,6 +30,20 @@ export default function ResetPassword() {
   const [show, setShow] = useState(false)
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(false)
+  // Lien de l'email : /reinitialisation?token_hash=…&type=recovery
+  // Le jeton n'est consommé qu'au clic sur « Continuer » : les antivirus et outils de sécurité
+  // qui visitent les liens des emails ne peuvent plus l'utiliser à la place de l'utilisateur.
+  const [tokenHash] = useState(() => new URLSearchParams(window.location.search).get('token_hash'))
+  const [verifying, setVerifying] = useState(false)
+
+  const verifyLink = async () => {
+    setVerifying(true); setError(null)
+    const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' })
+    setVerifying(false)
+    if (error) return setError('Ce lien a expiré ou a déjà été utilisé. Faites une nouvelle demande depuis la page de connexion.')
+    setHasSession(true)
+    window.history.replaceState(null, '', '/reinitialisation') // retire le jeton de l'URL
+  }
 
   useEffect(() => {
     // Le lien reçu par email ouvre une session temporaire (traitée automatiquement par supabase-js)
@@ -70,7 +84,14 @@ export default function ResetPassword() {
           </div>
         )}
 
-        {ready && !done && !hasSession && (
+        {ready && !done && !hasSession && tokenHash && !error && (
+          <div className="space-y-4">
+            <p className="text-sm text-slate-600">Cliquez sur le bouton ci-dessous pour choisir votre nouveau mot de passe.</p>
+            <button className="btn-primary w-full justify-center" disabled={verifying} onClick={verifyLink}>{verifying ? 'Vérification…' : 'Continuer'}</button>
+          </div>
+        )}
+
+        {ready && !done && !hasSession && (!tokenHash || error) && (
           <div className="space-y-4">
             <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error || 'Lien invalide ou expiré. Faites une nouvelle demande depuis la page de connexion.'}</p>
             <button className="btn-secondary w-full justify-center" onClick={() => navigate('/', { replace: true })}>Retour à la connexion</button>
